@@ -1,0 +1,374 @@
+{
+  "entities": {
+    "Income": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Income",
+      "type": "object",
+      "description": "Represents a single financial entry (income) for the household, detailing its source, value, and date.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Income entity."
+        },
+        "date": {
+          "type": "string",
+          "description": "The date when the income was received.",
+          "format": "date-time"
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the income."
+        },
+        "sourceId": {
+          "type": "string",
+          "description": "Reference to the IncomeSource from which the income was received. (Relationship: IncomeSource 1:N Income)"
+        },
+        "value": {
+          "type": "number",
+          "description": "The monetary value of the income."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any additional notes or observations about the income."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the income record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the income record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "description",
+        "sourceId",
+        "value",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Expense": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Expense",
+      "type": "object",
+      "description": "Represents a single financial exit (expense) for the household, detailing its category, value, and payment method.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Expense entity."
+        },
+        "date": {
+          "type": "string",
+          "description": "The date when the expense occurred.",
+          "format": "date-time"
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Reference to the Category to which this expense belongs. (Relationship: Category 1:N Expense)"
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the expense."
+        },
+        "paymentMethodId": {
+          "type": "string",
+          "description": "Reference to the PaymentMethod used for this expense. (Relationship: PaymentMethod 1:N Expense)"
+        },
+        "value": {
+          "type": "number",
+          "description": "The monetary value of the expense."
+        },
+        "type": {
+          "type": "string",
+          "description": "Indicates whether the expense is fixed or variable.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the expense record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the expense record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "categoryId",
+        "description",
+        "paymentMethodId",
+        "value",
+        "type",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Category": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Category",
+      "type": "object",
+      "description": "Defines different categories for organizing expenses, such as 'Moradia' or 'Alimentação'.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Category entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the category (e.g., Moradia, Alimentação)."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of what the category represents."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the category record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the category record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PaymentMethod": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PaymentMethod",
+      "type": "object",
+      "description": "Defines different methods used for making payments for expenses, such as 'Cartão de Crédito' or 'Dinheiro'.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PaymentMethod entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the payment method (e.g., Cartão de Crédito, Dinheiro)."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the payment method."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the payment method record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the payment method record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IncomeSource": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "IncomeSource",
+      "type": "object",
+      "description": "Defines different sources from which income is received, such as 'Salário' or 'Extra'.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the IncomeSource entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the income source (e.g., Salário, Extra)."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the income source."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the income source record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the income source record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MonthlyBudget": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MonthlyBudget",
+      "type": "object",
+      "description": "Represents the budget allocated for a specific financial category for a given month.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MonthlyBudget entity."
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Reference to the Category for which this budget is set. (Relationship: Category 1:N MonthlyBudget)"
+        },
+        "monthYear": {
+          "type": "string",
+          "description": "The year and month for which the budget is set, in YYYY-MM format (e.g., '2023-10')."
+        },
+        "budgetAmount": {
+          "type": "number",
+          "description": "The budgeted monetary amount for the category in the specified month."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the budget record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the budget record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "categoryId",
+        "monthYear",
+        "budgetAmount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/incomes/{incomeId}",
+        "definition": {
+          "entityName": "Income",
+          "schema": {
+            "$ref": "#/backend/entities/Income"
+          },
+          "description": "Represents a single financial income entry. Each document includes denormalized 'householdId' and 'members' map for authorization independence and shared access by household members.",
+          "params": [
+            {
+              "name": "incomeId",
+              "description": "Unique identifier for the income entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/expenses/{expenseId}",
+        "definition": {
+          "entityName": "Expense",
+          "schema": {
+            "$ref": "#/backend/entities/Expense"
+          },
+          "description": "Represents a single financial expense entry. Each document includes denormalized 'householdId' and 'members' map for authorization independence and shared access by household members.",
+          "params": [
+            {
+              "name": "expenseId",
+              "description": "Unique identifier for the expense entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/categories/{categoryId}",
+        "definition": {
+          "entityName": "Category",
+          "schema": {
+            "$ref": "#/backend/entities/Category"
+          },
+          "description": "Defines expense categories specific to a household. Each document includes denormalized 'householdId' and 'members' map for authorization independence and shared access by household members.",
+          "params": [
+            {
+              "name": "categoryId",
+              "description": "Unique identifier for the category."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/paymentMethods/{paymentMethodId}",
+        "definition": {
+          "entityName": "PaymentMethod",
+          "schema": {
+            "$ref": "#/backend/entities/PaymentMethod"
+          },
+          "description": "Defines payment methods specific to a household. Each document includes denormalized 'householdId' and 'members' map for authorization independence and shared access by household members.",
+          "params": [
+            {
+              "name": "paymentMethodId",
+              "description": "Unique identifier for the payment method."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/incomeSources/{incomeSourceId}",
+        "definition": {
+          "entityName": "IncomeSource",
+          "schema": {
+            "$ref": "#/backend/entities/IncomeSource"
+          },
+          "description": "Defines income sources specific to a household. Each document includes denormalized 'householdId' and 'members' map for authorization independence and shared access by household members.",
+          "params": [
+            {
+              "name": "incomeSourceId",
+              "description": "Unique identifier for the income source."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/monthlyBudgets/{monthlyBudgetId}",
+        "definition": {
+          "entityName": "MonthlyBudget",
+          "schema": {
+            "$ref": "#/backend/entities/MonthlyBudget"
+          },
+          "description": "Represents a monthly budget allocated for a category within a household. Each document includes denormalized 'householdId' and 'members' map for authorization independence and shared access by household members.",
+          "params": [
+            {
+              "name": "monthlyBudgetId",
+              "description": "Unique identifier for the monthly budget."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The 'Controle Doméstico' application requires a robust Firestore structure that supports shared financial data for a couple while adhering to strict security principles. Given that `request.auth.uid` is an individual identifier, and the application's core data needs to be shared, we introduce a conceptual 'Household' as the fundamental unit of shared data ownership. Each household is identified by a unique `householdId` and maintains a `members` map, defining which users (via their UIDs) have access and their respective roles (e.g., 'owner', 'member'). To ensure Authorization Independence (CRITICAL), a core design principle, we must avoid any security rule that relies on `get()` calls to parent documents to determine authorization. Therefore, the `householdId` and the `members` map (the complete authorization context for a given household's data) are denormalized and copied into every document within the financial entities (Income, Expense, Category, PaymentMethod, IncomeSource, MonthlyBudget). This means that each `Income` document, for example, will explicitly contain the `householdId` it belongs to and the `members` map detailing who can access it. This denormalization strategy achieves several key goals: 1. Authorization Independence: Security rules for any document (e.g., an `Expense` document at `/expenses/{expenseId}`) can directly evaluate `resource.data.members[request.auth.uid] exists` without needing to perform a `get()` operation on a hypothetical parent `household` document. This allows for atomic operations (transactions and batched writes) across related data, as security can be evaluated on a per-document basis. 2. Support for QAPs (Rules are not Filters): This structure inherently supports secure `list` operations. Clients will first determine which `householdId` the `request.auth.uid` belongs to (this `householdId` should be stored in a user profile document, implicitly `/users/{uid}`, which links a user to their active household). Then, when querying, clients will include `where('householdId', '==', user.currentHouseholdId)` and potentially `where('members.' + request.auth.uid, 'exists')` in their queries. The security rules will then verify that `request.auth.uid` is indeed listed in the `members` map of the requested documents, ensuring only authorized household data is returned. This prevents unauthorized users from listing data and guarantees that `list` operations are always properly scoped by both the client query and server-side rules. 3. Clarity of Intent and Debuggability: The presence of `householdId` and `members` in every relevant document makes the authorization intent explicit within the data itself. Security rules become straightforward and highly debuggable, as they operate directly on the `resource.data` of the document being accessed. 4. DBAC (Database Access Control): Roles (`owner`, `member`) are stored directly within the `members` map on the documents, adhering to the principle of Database Access Control without relying on custom claims. All financial entities (Income, Expense, Category, PaymentMethod, IncomeSource, MonthlyBudget) will reside in top-level collections. This simplifies path management. Each document in these collections will include the `householdId` and `members` map to enable secure, shared access for the associated couple."
+  }
+}

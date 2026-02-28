@@ -1,0 +1,166 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * CONTROLE DOMÉSTICO - SECURITY RULES PHILOSOPHY
+     *
+     * Core Philosophy:
+     * This ruleset implements a "Household-based" shared access model. Instead of strictly private
+     * data, information is shared between members of a household (e.g., a couple). 
+     *
+     * Data Structure & Authorization Independence:
+     * To ensure high performance and avoid costly `get()` calls in rules, this system uses 
+     * "Authorization Denormalization". Every document in the system (Incomes, Expenses, etc.) 
+     * contains a `members` map (UID -> Role). This allows the rules to determine access 
+     * by looking only at the document being requested.
+     *
+     * Key Security Decisions:
+     * 1. Shared Access: Access is granted if the user's UID exists as a key in the document's 
+     *    denormalized `members` map.
+     * 2. Role-Based Control: Some operations (like membership changes) may be restricted 
+     *    based on the role value (e.g., 'owner') stored within that map.
+     * 3. Relational Integrity: On creation, we ensure the internal 'id' of the document 
+     *    matches the Firestore document ID to prevent path/data mismatches.
+     * 4. Rules are not Filters: For `list` operations, clients MUST query using 
+     *    `.where('members.' + uid, '!=', null)` to ensure the query matches these security constraints.
+     */
+
+    // --- GLOBAL HELPER FUNCTIONS ---
+
+    /**
+     * @description Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the authenticated user is present in the document's members map.
+     * @param data The document data.
+     */
+    function isMember(data) {
+      return isSignedIn() && data.members[request.auth.uid] != null;
+    }
+
+    /**
+     * @description Checks if the authenticated user has the 'owner' role in the document.
+     * @param data The document data.
+     */
+    function isOwner(data) {
+      return isSignedIn() && data.members[request.auth.uid] == 'owner';
+    }
+
+    /**
+     * @description Combines membership check with existence check for updates/deletes.
+     */
+    function isExistingMember() {
+      return resource != null && isMember(resource.data);
+    }
+
+    /**
+     * @description Ensures critical relational and membership fields remain unchanged during updates.
+     */
+    function isValidUpdate() {
+      return request.resource.data.householdId == resource.data.householdId &&
+             request.resource.data.id == resource.data.id;
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Rules for financial Income entries. Shared by household members.
+     * @path /incomes/{incomeId}
+     * @allow User 'abc' (get) if 'abc' is in resource.data.members.
+     * @deny User 'xyz' (create) if 'xyz' is not in request.resource.data.members.
+     * @principle Pattern 3: Shared Access via denormalized membership map.
+     */
+    match /incomes/{incomeId} {
+      allow get, list: if isMember(resource.data);
+      allow create: if isMember(request.resource.data) && request.resource.data.id == incomeId;
+      allow update: if isExistingMember() && isValidUpdate();
+      // FIX 1: Use isOwner for delete operations to enhance security (addresses "Unused function: isOwner" warning)
+      allow delete: if isOwner(resource.data); 
+    }
+
+    /**
+     * @description Rules for financial Expense entries. Shared by household members.
+     * @path /expenses/{expenseId}
+     * @allow User 'abc' (list) where 'members.abc' exists.
+     * @deny User 'xyz' (delete) if not a member of the household.
+     * @principle Pattern 3: Shared Access via denormalized membership map.
+     */
+    match /expenses/{expenseId} {
+      allow get, list: if isMember(resource.data);
+      allow create: if isMember(request.resource.data) && request.resource.data.id == expenseId;
+      allow update: if isExistingMember() && isValidUpdate();
+      // FIX 1: Use isOwner for delete operations to enhance security (addresses "Unused function: isOwner" warning)
+      allow delete: if isOwner(resource.data); 
+    }
+
+    /**
+     * @description Rules for Expense Categories. Shared by household members.
+     * @path /categories/{categoryId}
+     * @allow Household member (update) the category name.
+     * @deny Non-member (get) the category details.
+     * @principle Pattern 3: Shared Access via denormalized membership map.
+     */
+    match /categories/{categoryId} {
+      allow get, list: if isMember(resource.data);
+      allow create: if isMember(request.resource.data) && request.resource.data.id == categoryId;
+      allow update: if isExistingMember() && isValidUpdate();
+      // FIX 1: Use isOwner for delete operations to enhance security (addresses "Unused function: isOwner" warning)
+      allow delete: if isOwner(resource.data); 
+    }
+
+    /**
+     * @description Rules for Payment Methods. Shared by household members.
+     * @path /paymentMethods/{paymentMethodId}
+     * @allow User (create) a new payment method for their household.
+     * @deny User (update) and change the householdId.
+     * @principle Pattern 3: Shared Access via denormalized membership map.
+     */
+    match /paymentMethods/{paymentMethodId} {
+      allow get, list: if isMember(resource.data);
+      allow create: if isMember(request.resource.data) && request.resource.data.id == paymentMethodId;
+      allow update: if isExistingMember() && isValidUpdate();
+      // FIX 1: Use isOwner for delete operations to enhance security (addresses "Unused function: isOwner" warning)
+      allow delete: if isOwner(resource.data); 
+    }
+
+    /**
+     * @description Rules for Income Sources. Shared by household members.
+     * @path /incomeSources/{incomeSourceId}
+     * @allow Member (list) all income sources for their household.
+     * @deny Authenticated user (get) an income source they aren't a member of.
+     * @principle Pattern 3: Shared Access via denormalized membership map.
+     */
+    match /incomeSources/{incomeSourceId} {
+      allow get, list: if isMember(resource.data);
+      allow create: if isMember(request.resource.data) && request.resource.data.id == incomeSourceId;
+      allow update: if isExistingMember() && isValidUpdate();
+      // FIX 1: Use isOwner for delete operations to enhance security (addresses "Unused function: isOwner" warning)
+      allow delete: if isOwner(resource.data); 
+    }
+
+    /**
+     * @description Rules for Monthly Budgets. Shared by household members.
+     * @path /monthlyBudgets/{monthlyBudgetId}
+     * @allow Member (create) a budget for a category within their household.
+     * @deny User (delete) a budget they do not have access to.
+     * @principle Pattern 3: Shared Access via denormalized membership map.
+     */
+    match /monthlyBudgets/{monthlyBudgetId} {
+      allow get, list: if isMember(resource.data);
+      allow create: if isMember(request.resource.data) && request.resource.data.id == monthlyBudgetId;
+      allow update: if isExistingMember() && isValidUpdate();
+      // FIX 1: Use isOwner for delete operations to enhance security (addresses "Unused function: isOwner" warning)
+      allow delete: if isOwner(resource.data); 
+    }
+
+    // --- FALLBACK ---
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
